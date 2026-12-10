@@ -1,0 +1,11 @@
+# .trivyignore - registre des exceptions SCA (gouvernance AppSec)
+# Format : ID de CVE avec justification, date d'expiration et proprietaire obligatoires.
+#
+# CVE-2021-33503 : ReDOS dans urllib3 (analyse d'URL)
+# Justification AppSec : l'analyse d'URL vulnerable n'est invoquee que par des
+#   endpoints de diagnostic internes, sans exposition directe a Internet
+#   (reachability nulle depuis les routes publiques).
+# Controle compensatoire : acces aux endpoints de diagnostic restreint au reseau interne.
+# Date d'expiration de l'exception : 2026-12-31
+# Revue par : Security Champion ESIEA
+CVE-2021-33503

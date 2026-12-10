@@ -27,12 +27,12 @@ jobs:
           format: "sarif"
           output: "trivy-results.sarif"
           severity: "HIGH,CRITICAL"
-          exit-code: "1" # Code de sortie 1 = fait échouer le job si une faille HIGH/CRITICAL est détectée
+          exit-code: "1" # Code de sortie 1 = echec si une faille HIGH/CRITICAL est detectee
           ignore-unfixed: true # Ne bloque pas s'il n'existe aucun correctif officiel
 
       - name: Upload Trivy SARIF report to GitHub Security
         uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
-        if: always() # Publie le rapport même si Trivy a échoué
+        if: always() # Publie le rapport meme si Trivy a echoue
         with:
           sarif_file: "trivy-results.sarif"
           category: "trivy"

@@ -21,7 +21,7 @@ jobs:
 
       - name: Build Docker image
         run: |
-          docker build -f Dockerfile.vulnerable -t python-insecure-app:${{ github.sha }} .
+          docker build -f Dockerfile.hardened -t python-insecure-app:${{ github.sha }} .
 
       - name: Run Trivy Vulnerability Scanner (Image Mode)
         uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78 # master, Trivy 0.77.0

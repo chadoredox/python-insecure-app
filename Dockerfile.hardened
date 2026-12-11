@@ -1,0 +1,50 @@
+# syntax=docker/dockerfile:1
+
+# =============================================================================
+# STAGE 1 : BUILDER (dépendances Python isolées dans /opt/venv)
+# =============================================================================
+FROM python:3.13-slim-trixie AS builder
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    VIRTUAL_ENV=/opt/venv
+
+WORKDIR /app
+
+RUN python3 -m venv ${VIRTUAL_ENV}
+ENV PATH="${VIRTUAL_ENV}/bin:${PATH}"
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1" \
+    && pip install --no-cache-dir -r requirements.txt \
+    && rm -rf /opt/venv/lib/python3.13/site-packages/pip \
+              /opt/venv/lib/python3.13/site-packages/pip-*.dist-info \
+    && rm -f /opt/venv/bin/pip /opt/venv/bin/pip3 /opt/venv/bin/pip3.13
+
+# =============================================================================
+# STAGE 2 : RUNTIME DISTROLESS NON-ROOT (sans shell, sans outils d'attaque)
+# =============================================================================
+FROM gcr.io/distroless/python3-debian13:nonroot AS runtime
+
+LABEL project="Python Insecure App" \
+      service="FastAPI" \
+      security.hardened="distroless-nonroot"
+
+# Le python du venv est un lien vers /usr/local/bin/python3 du builder, absent
+# dans distroless. On utilise donc le python de distroless et on ajoute les
+# paquets du venv via PYTHONPATH.
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH="/opt/venv/lib/python3.13/site-packages" \
+    PATH="/usr/local/bin:/usr/bin:/bin"
+
+WORKDIR /app
+
+COPY --from=builder --chown=nonroot:nonroot /opt/venv /opt/venv
+COPY --chown=nonroot:nonroot app ./app
+
+# Exécution strictement non-root (UID 65532)
+USER nonroot:nonroot
+
+EXPOSE 1337
+ENTRYPOINT ["/usr/bin/python3", "-m", "fastapi", "run", "app/main.py", "--port", "1337"]
